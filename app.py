@@ -1,12 +1,3 @@
-"""
-app.py
-------
-Streamlit front-end for the trained classifiers.
-
-Upload the test CSV, pick a model, and the app scores it live: the six metrics,
-a confusion matrix, and the full classification report.
-"""
-
 import json
 import os
 
@@ -15,15 +6,23 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 import streamlit as st
-from sklearn.metrics import (accuracy_score, classification_report,
-                             confusion_matrix, f1_score, matthews_corrcoef,
-                             precision_score, recall_score, roc_auc_score,
-                             roc_curve)
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    matthews_corrcoef,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+    roc_curve,
+)
 
 MODEL_DIR = "model"
 
-st.set_page_config(page_title="Credit Risk Classifier Comparison",
-                   page_icon="📊", layout="wide")
+st.set_page_config(
+    page_title="Credit Risk Classifier Comparison", page_icon="📊", layout="wide"
+)
 
 
 # ------------------------------------------------------------------ loading
@@ -72,8 +71,10 @@ st.sidebar.header("Controls")
 
 # FEATURE (a): dataset upload
 uploaded = st.sidebar.file_uploader(
-    "Upload test data (CSV)", type=["csv"],
-    help="Only the test split — the free Streamlit tier has limited memory.")
+    "Upload test data (CSV)",
+    type=["csv"],
+    help="Only the test split — the free Streamlit tier has limited memory.",
+)
 
 # FEATURE (b): model selection dropdown
 model_name = st.sidebar.selectbox("Select model", list(models.keys()))
@@ -86,17 +87,19 @@ st.sidebar.write(f"**Features:** {meta['n_features']}")
 
 # ---- Data ----------------------------------------------------------------
 if uploaded is None:
-    st.info("Upload `test_data.csv` from the repository using the sidebar to "
-            "score the models. The table below shows the metrics recorded at "
-            "training time.")
+    st.info(
+        "Upload `test_data.csv` from the repository using the sidebar to "
+        "score the models. The table below shows the metrics recorded at "
+        "training time."
+    )
     st.subheader("Metrics from training run")
-    st.dataframe(pd.DataFrame(training_metrics).T.round(4), width="stretch")
+    st.dataframe(pd.DataFrame(training_metrics).T.round(4), use_container_width=True)
     st.stop()
 
 df = pd.read_csv(uploaded)
 st.subheader("Uploaded data")
 st.write(f"{df.shape[0]} rows × {df.shape[1]} columns")
-st.dataframe(df.head(10), width="stretch")
+st.dataframe(df.head(10), use_container_width=True)
 
 if target_col not in df.columns:
     st.error(f"The uploaded file needs a `{target_col}` column to score against.")
@@ -114,8 +117,9 @@ if show_all:
         proba = pipe.predict_proba(X)[:, 1]
         rows[name] = compute_metrics(y, pred, proba)
     table = pd.DataFrame(rows).T.round(4)
-    st.dataframe(table.style.highlight_max(axis=0, color="#c6efce"),
-                 width="stretch")
+    st.dataframe(
+        table.style.highlight_max(axis=0, color="#c6efce"), use_container_width=True
+    )
     st.success(f"Best by MCC on this data: **{table['MCC'].idxmax()}**")
 
 pipe = models[model_name]
@@ -136,16 +140,25 @@ left, right = st.columns([1, 1.3])
 with left:
     cm = confusion_matrix(y, y_pred)
     fig, ax = plt.subplots(figsize=(4.2, 3.4))
-    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False, ax=ax,
-                xticklabels=["Good", "Bad"], yticklabels=["Good", "Bad"])
+    sns.heatmap(
+        cm,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        cbar=False,
+        ax=ax,
+        xticklabels=["Good", "Bad"],
+        yticklabels=["Good", "Bad"],
+    )
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
     st.pyplot(fig)
 
 with right:
-    report = classification_report(y, y_pred, target_names=["Good", "Bad"],
-                                   output_dict=True, zero_division=0)
-    st.dataframe(pd.DataFrame(report).T.round(4), width="stretch")
+    report = classification_report(
+        y, y_pred, target_names=["Good", "Bad"], output_dict=True, zero_division=0
+    )
+    st.dataframe(pd.DataFrame(report).T.round(4), use_container_width=True)
 
 # ---- ROC curve -----------------------------------------------------------
 st.subheader("ROC curve")
@@ -162,6 +175,9 @@ st.pyplot(fig2)
 out = df.copy()
 out["predicted"] = y_pred
 out["probability_bad"] = y_proba.round(4)
-st.download_button("Download predictions as CSV",
-                   out.to_csv(index=False).encode(),
-                   file_name="predictions.csv", mime="text/csv")
+st.download_button(
+    "Download predictions as CSV",
+    out.to_csv(index=False).encode(),
+    file_name="predictions.csv",
+    mime="text/csv",
+)

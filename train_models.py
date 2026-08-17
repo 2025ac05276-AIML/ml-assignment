@@ -12,6 +12,8 @@ Run once from the project root:
 import json
 import os
 
+import urllib.request
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -30,8 +32,20 @@ from sklearn.tree import DecisionTreeClassifier
 
 RANDOM_STATE = 42
 MODEL_DIR = "model"
-DATA_FILE = "data/german.csv"     # <-- point this at your own dataset
+DATA_DIR = "data"
+DATA_FILE = os.path.join(DATA_DIR, "german.csv")   # <-- point this at your own dataset
+DATA_URL = ("https://raw.githubusercontent.com/jbrownlee/Datasets/master/german.csv")
 TARGET_COL = "credit_risk"
+
+
+def ensure_dataset():
+    """Download the raw CSV on first run so a fresh clone works out of the box."""
+    if os.path.exists(DATA_FILE):
+        return
+    os.makedirs(DATA_DIR, exist_ok=True)
+    print(f"{DATA_FILE} not found — downloading from {DATA_URL}")
+    urllib.request.urlretrieve(DATA_URL, DATA_FILE)
+    print("Download complete.")
 
 
 # ---------------------------------------------------------------- load data
@@ -96,6 +110,7 @@ def score_model(y_true, y_pred, y_proba):
 
 def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
+    ensure_dataset()
 
     df = load_dataset()
     print(f"Dataset loaded: {df.shape[0]} instances, {df.shape[1] - 1} features")

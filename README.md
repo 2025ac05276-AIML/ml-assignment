@@ -1,7 +1,7 @@
 # Credit Risk Classification — ML Assignment 2
  
 **GitHub repo:** https://github.com/2025ac05276-AIML/ml-assignment  
-**Live app:** `<paste your Streamlit Community Cloud link here once deployed>`
+**Live app:** https://ml-assignment-2025ac05276.streamlit.app/
  
 ---
  
